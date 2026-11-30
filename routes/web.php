@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -13,37 +12,37 @@ Route::get('/', function () {
     return view('layouts.inicio');
 })->name('inicio');
 
-// Módulo de pacientes
-Route::resource('pacientes', PacienteController::class);
-
-// Módulo de atenciones
-Route::resource('atenciones', AtencionController::class);
-
-// Módulo de personal médico
-Route::resource('personal-medico', PersonalMedicoController::class)
-    ->parameters(['personal-medico' => 'personalMedico'])
-    ->except(['destroy']);
-
-Route::patch(
-    'personal-medico/{personalMedico}/estado',
-    [PersonalMedicoController::class, 'cambiarEstado']
-)->name('personal-medico.estado');
-
-// Módulo de citas
-Route::resource('citas', CitaController::class);
-
-// Autenticación: usuarios que no han iniciado sesión
+// Login: usuarios invitados
 Route::middleware('guest')->group(function () {
-
     Route::get('/login', [SesionController::class, 'create'])
         ->name('login');
 
     Route::post('/login', [SesionController::class, 'store'])
+        ->middleware('throttle:5,1')
         ->name('login.store');
-
 });
 
-// Cerrar sesión: solamente usuarios autenticados
+// Cerrar sesión
 Route::post('/logout', [SesionController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
+
+// Módulos protegidos: requieren iniciar sesión
+Route::middleware('auth')->group(function () {
+
+    Route::resource('pacientes', PacienteController::class);
+
+    Route::resource('atenciones', AtencionController::class);
+
+    Route::resource('personal-medico', PersonalMedicoController::class)
+        ->parameters(['personal-medico' => 'personalMedico'])
+        ->except(['destroy']);
+
+    Route::patch(
+        'personal-medico/{personalMedico}/estado',
+        [PersonalMedicoController::class, 'cambiarEstado']
+    )->name('personal-medico.estado');
+
+    Route::resource('citas', CitaController::class);
+
+});
