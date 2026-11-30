@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -18,9 +17,16 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
+     * Roles disponibles en el sistema.
+     */
+    public const ROLES = [
+        'administrador' => 'Administrador',
+        'personal_medico' => 'Personal médico',
+        'recepcion' => 'Recepción',
+    ];
+
+    /**
+     * Obtener los atributos que deben convertirse.
      */
     protected function casts(): array
     {
@@ -29,8 +35,28 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    /**
+     * Comprobar si el usuario tiene uno de los roles indicados.
+     */
+    public function tieneRol(string ...$roles): bool
+    {
+        return in_array($this->rol, $roles, true);
+    }
+
+    /**
+     * Obtener el nombre legible del rol.
+     */
+    public function nombreRol(): string
+    {
+        return self::ROLES[$this->rol] ?? 'Sin rol';
+    }
+
+    /**
+     * Relación con el personal médico.
+     */
     public function personalMedico()
-{
-    return $this->hasOne(PersonalMedico::class);
-}
+    {
+        return $this->hasOne(PersonalMedico::class);
+    }
 }
